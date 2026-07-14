@@ -1,0 +1,25 @@
+version: "3.9"
+
+services:
+  indexing-service:
+    build: ./indexing-service
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/syllabi/health"]
+      interval: 10s
+      retries: 5
+
+  retrieval-service:
+    build: ./retrieval-service
+    ports:
+      - "8000:8000"
+    environment:
+      - INDEXING_SERVICE_URL=http://indexing-service:8080
+    depends_on:
+      indexing-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      retries: 5
